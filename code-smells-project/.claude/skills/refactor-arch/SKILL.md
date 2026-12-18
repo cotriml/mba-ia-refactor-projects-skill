@@ -39,7 +39,9 @@ Read each file **fully** when you reach the phase that needs it. Do not rely on 
    Never invent line numbers — re-open the file and verify them before writing the report.
 3. **Preserve the public contract.** Same routes, HTTP methods, request payload names, success status codes
    and response body shapes — unless a change is *required* to fix a CRITICAL security finding. Every such
-   intentional change must be listed in the Phase 3 summary under "Behavior changes".
+   intentional change must be listed in the Phase 3 summary under "Behavior changes". Do not add
+   authentication to endpoints that were public unless they execute arbitrary SQL/code or wipe the database
+   (playbook P06 scope rule) — adding an auth system is a feature, report it as pending instead.
 4. **Preserve the run command.** The way the project is started (`python app.py`, `npm start`, …) must keep
    working after the refactoring (update `package.json`, keep a thin entry-point shim, etc.).
 5. **Adapt to the starting point.** A monolith needs a full split; a partially layered project needs targeted

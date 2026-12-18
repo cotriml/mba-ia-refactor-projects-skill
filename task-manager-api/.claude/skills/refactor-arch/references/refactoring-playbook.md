@@ -303,10 +303,20 @@ Health endpoints return status/counts only — never `secret_key`, `debug`, DB p
 ---
 
 ## P06 — Guard or remove administrative endpoints
-**Steps:** endpoints that execute client-provided SQL must not execute arbitrary SQL — remove them, or keep the
-route (contract) but require an admin token and restrict to a safe whitelist / return 403. Destructive endpoints
-(`reset-db`, deletes, financial reports) require an admin guard configured via env; when the token is not
-configured the guard denies (fail closed). List the change under "Behavior Changes".
+**Scope rule (contract vs. security):** refactoring must not break clients, so apply the guard **only** to
+endpoints whose mere existence is an attack primitive:
+- endpoints that execute client-provided SQL/code, and
+- endpoints that wipe/reset the whole database.
+
+For every other unauthenticated endpoint (regular CRUD deletes, reports, role fields) the project has **no
+authentication system to plug into** — adding one is a feature, not a refactoring. Keep those endpoints
+public with their original contract, fix what *is* refactoring (cascades, validation, data exposure), and
+report AP06 for them as `⚠ pending — requires an authentication feature` in the Phase 3 summary. If the human
+explicitly asked for auth when confirming Phase 3, follow the human.
+
+**Steps (guarded endpoints):** the route stays (contract) but requires an admin token from config; when the
+token is not configured the guard denies (fail closed, 403). Never execute arbitrary client SQL — restrict to
+a single read-only `SELECT`. List the change under "Behavior Changes".
 
 **Before (Python)**
 ```python

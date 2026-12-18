@@ -170,6 +170,8 @@ Keep the folder names `models/ controllers/ views|routes/ config/ middlewares/` 
 - [ ] Run command unchanged (or `package.json` script updated so `npm start` still works)
 - [ ] Seed/auxiliary scripts still run
 - [ ] Intentional changes (security) listed under "Behavior Changes" in the Phase 3 summary
+- [ ] No authentication added to endpoints that were public, except those that execute arbitrary SQL/code or
+      wipe the database (see playbook P06 scope rule)
 
 ## 5. Definition of done (MVC)
 
