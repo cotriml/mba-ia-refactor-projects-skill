@@ -1,0 +1,35 @@
+"""Domain constants shared by models, validators and services."""
+
+# Task
+TASK_STATUS_PENDING = "pending"
+TASK_STATUS_IN_PROGRESS = "in_progress"
+TASK_STATUS_DONE = "done"
+TASK_STATUS_CANCELLED = "cancelled"
+VALID_TASK_STATUSES = (TASK_STATUS_PENDING, TASK_STATUS_IN_PROGRESS, TASK_STATUS_DONE, TASK_STATUS_CANCELLED)
+CLOSED_TASK_STATUSES = frozenset({TASK_STATUS_DONE, TASK_STATUS_CANCELLED})
+
+MIN_PRIORITY = 1
+MAX_PRIORITY = 5
+DEFAULT_PRIORITY = 3
+HIGH_PRIORITY_THRESHOLD = 2  # priorities 1 and 2 count as "high priority" in reports
+PRIORITY_LABELS = {1: "critical", 2: "high", 3: "medium", 4: "low", 5: "minimal"}
+
+MIN_TITLE_LENGTH = 3
+MAX_TITLE_LENGTH = 200
+DUE_DATE_FORMAT = "%Y-%m-%d"
+TAG_SEPARATOR = ","
+
+# User
+ROLE_USER = "user"
+ROLE_ADMIN = "admin"
+ROLE_MANAGER = "manager"
+VALID_ROLES = (ROLE_USER, ROLE_ADMIN, ROLE_MANAGER)
+MIN_PASSWORD_LENGTH = 4
+EMAIL_PATTERN = r"^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+$"
+
+# Category
+DEFAULT_CATEGORY_COLOR = "#000000"
+COLOR_PATTERN = r"^#[0-9a-fA-F]{6}$"
+
+# Reports
+RECENT_ACTIVITY_DAYS = 7
