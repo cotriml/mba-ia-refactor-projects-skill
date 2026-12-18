@@ -15,7 +15,6 @@ A skill foi executada nos 3 projetos legados do desafio:
 
 - Skill: [`code-smells-project/.claude/skills/refactor-arch/`](code-smells-project/.claude/skills/refactor-arch/SKILL.md), com cópias idênticas nos outros dois projetos.
 - Relatórios da Fase 2: [`reports/audit-project-1.md`](reports/audit-project-1.md), [`reports/audit-project-2.md`](reports/audit-project-2.md), [`reports/audit-project-3.md`](reports/audit-project-3.md)
-- Logs de execução e de validação: [`reports/logs/`](reports/logs/)
 
 ---
 
@@ -170,7 +169,7 @@ A prova é que a **mesma pasta**, copiada sem nenhuma alteração, funcionou nos
 | **Validar "endpoints continuam respondendo" sem sujar o banco de dev** | O `validation-guide.md` manda gerar o baseline em uma **cópia isolada** do projeto (`/tmp/refactor-arch/<projeto>/`), com a ordem das requisições definida (GETs → creates → updates → erros → deletes e destrutivos por último). |
 | **Senhas legadas (texto puro/MD5) num banco já existente**: trocar o hash quebraria o login de usuários antigos | O padrão P04 faz **upgrade transparente**: aceita o formato legado uma única vez e regrava a senha com `scrypt`/`pbkdf2` no login bem-sucedido. |
 | **Projeto com SQLAlchemy vs. projeto com SQL cru**: a "conexão global" do Flask-SQLAlchemy (`db = SQLAlchemy()`) é o padrão do framework, não a AP08 | As guidelines deixam isso explícito, para evitar falso positivo e refatoração desnecessária. |
-| **Modo headless só imprime a última mensagem** (o resumo da Fase 1 não aparecia no log) | O resumo foi extraído do transcript da sessão. Os logs completos estão em `reports/logs/`. |
+| **Modo headless só imprime a última mensagem** (o resumo da Fase 1 não aparecia no log) | O resumo foi extraído do transcript da sessão. |
 | **Datas naive x aware** ao trocar `datetime.utcnow()` | O playbook P13 recomenda um helper `utcnow()` que devolve UTC *naive*, compatível com as colunas `DateTime` existentes, para que as comparações continuem válidas. |
 
 ---
@@ -179,10 +178,10 @@ A prova é que a **mesma pasta**, copiada sem nenhuma alteração, funcionou nos
 
 A skill rodou nos 3 projetos com o Claude Code 2.1.332, em modo headless. Primeiro foi `/refactor-arch`, que
 executa as Fases 1 e 2 e para. Depois de revisar o relatório, retomei a sessão com a confirmação, que dispara a Fase 3.
-A transcrição de cada execução está em `reports/logs/project-N-skill-run.md`.
+Os trechos de saída de cada fase aparecem abaixo.
 
 Além da validação que a própria skill faz, rodei um **smoke test independente** com as mesmas requisições
-contra o código original (commit `6d1ce62`) e contra o refatorado. O resultado está em `reports/logs/project-N-smoke-comparison.txt`.
+contra o código original (commit `6d1ce62`) e contra o refatorado. Os trechos relevantes estão na seção de logs abaixo.
 
 ### Resumo das auditorias (Fase 2)
 
@@ -272,7 +271,7 @@ essas pendências em vez de quebrar o contrato dos endpoints públicos.
 
 ### Logs: aplicações rodando após a refatoração
 
-Trechos de `reports/logs/project-N-smoke-comparison.txt`:
+Trechos da saída do smoke test independente:
 
 ```
 # Projeto 1 — python app.py / flask run (refatorado)            26 requisições: 21 idênticas, 5 diferenças intencionais
@@ -417,6 +416,6 @@ Para chamar os endpoints administrativos do projeto 1, use `ADMIN_TOKEN=meu-toke
 
 ### Reproduzir a validação independente
 
-Os arquivos `reports/logs/project-N-smoke-comparison.txt` foram gerados assim: o mesmo smoke test (stdlib Python)
+Os trechos de log da seção C foram gerados assim: o mesmo smoke test (stdlib Python)
 roda contra o código **original** (`git archive 6d1ce62`) e contra o **refatorado**, ambos com banco novo, e as
 respostas são comparadas por status e forma (chaves).
