@@ -1,0 +1,46 @@
+# Validação independente: smoke test idêntico contra o código ORIGINAL (commit 6d1ce62) e o REFATORADO
+# Formato: MÉTODO caminho -> status | forma da resposta (chaves)
+
+## Boot do refatorado (log do servidor)
+ * Serving Flask app 'app'
+ * Debug mode: off
+2026-12-17 22:33:37,062 INFO werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5102
+2026-12-17 22:33:37,063 INFO werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-17 22:33:37,132 INFO werkzeug: 127.0.0.1 - - [17/Dec/2026 22:33:37] "GET / HTTP/1.1" 200 -
+
+## Comparação (SAME = idêntico; ORIG/REFA = diferença)
+SAME: GET    /                                        -> 200 | {endpoints:{health:str,login:str,pedidos:str,produtos:str,relatorios:str,usuarios:str},mensagem:str,versao:str}
+ORIG: GET    /health                                  -> 200 | {ambiente:str,counts:{pedidos:int,produtos:int,usuarios:int},database:str,db_path:str,debug:bool,secret_key:str,status:str,versao:str}
+REFA: GET    /health                                  -> 200 | {ambiente:str,counts:{pedidos:int,produtos:int,usuarios:int},database:str,status:str,versao:str}
+SAME: GET    /produtos                                -> 200 | {dados:[{ativo:int,categoria:str,criado_em:str,descricao:str,estoque:int,id:int,nome:str,preco:float}],sucesso:bool}
+SAME: GET    /produtos/busca?q=Mouse&categoria=informatica&preco_min=10&preco_max=500 -> 200 | {dados:[{ativo:int,categoria:str,criado_em:str,descricao:str,estoque:int,id:int,nome:str,preco:float}],sucesso:bool,total:int}
+SAME: GET    /produtos/1                              -> 200 | {dados:{ativo:int,categoria:str,criado_em:str,descricao:str,estoque:int,id:int,nome:str,preco:float},sucesso:bool}
+SAME: GET    /produtos/999                            -> 404 | {erro:str,sucesso:bool}
+SAME: POST   /produtos                                -> 201 | {dados:{id:int},mensagem:str,sucesso:bool}
+SAME: POST   /produtos                                -> 400 | {erro:str}
+SAME: PUT    /produtos/1                              -> 200 | {mensagem:str,sucesso:bool}
+ORIG: GET    /usuarios                                -> 200 | {dados:[{criado_em:str,email:str,id:int,nome:str,senha:str,tipo:str}],sucesso:bool}
+REFA: GET    /usuarios                                -> 200 | {dados:[{criado_em:str,email:str,id:int,nome:str,tipo:str}],sucesso:bool}
+ORIG: GET    /usuarios/2                              -> 200 | {dados:{criado_em:str,email:str,id:int,nome:str,senha:str,tipo:str},sucesso:bool}
+REFA: GET    /usuarios/2                              -> 200 | {dados:{criado_em:str,email:str,id:int,nome:str,tipo:str},sucesso:bool}
+SAME: GET    /usuarios/999                            -> 404 | {erro:str}
+SAME: POST   /usuarios                                -> 201 | {dados:{id:int},sucesso:bool}
+SAME: POST   /login                                   -> 200 | {dados:{email:str,id:int,nome:str,tipo:str},mensagem:str,sucesso:bool}
+SAME: POST   /login                                   -> 401 | {erro:str,sucesso:bool}
+SAME: POST   /pedidos                                 -> 201 | {dados:{pedido_id:int,total:float},mensagem:str,sucesso:bool}
+SAME: POST   /pedidos                                 -> 400 | {erro:str,sucesso:bool}
+SAME: GET    /pedidos                                 -> 200 | {dados:[{criado_em:str,id:int,itens:[{preco_unitario:float,produto_id:int,produto_nome:str,quantidade:int}],status:str,total:float,usuario_id:int}],sucesso:bool}
+SAME: GET    /pedidos/usuario/2                       -> 200 | {dados:[{criado_em:str,id:int,itens:[{preco_unitario:float,produto_id:int,produto_nome:str,quantidade:int}],status:str,total:float,usuario_id:int}],sucesso:bool}
+SAME: PUT    /pedidos/1/status                        -> 200 | {mensagem:str,sucesso:bool}
+SAME: PUT    /pedidos/1/status                        -> 400 | {erro:str}
+SAME: GET    /relatorios/vendas                       -> 200 | {dados:{desconto_aplicavel:int,faturamento_bruto:float,faturamento_liquido:float,pedidos_aprovados:int,pedidos_cancelados:int,pedidos_pendentes:int,ticket_medio:float,total_pedidos:int},sucesso:bool}
+SAME: DELETE /produtos/10                             -> 200 | {mensagem:str,sucesso:bool}
+SAME: GET    /produtos/10                             -> 404 | {erro:str,sucesso:bool}
+ORIG: POST   /admin/query                             -> 200 | {dados:[{n:int}],sucesso:bool}
+REFA: POST   /admin/query                             -> 403 | {erro:str}
+ORIG: POST   /admin/reset-db                          -> 200 | {mensagem:str,sucesso:bool}
+REFA: POST   /admin/reset-db                          -> 403 | {erro:str}
+
+## Resumo
+requests: 26 | idênticas: 21

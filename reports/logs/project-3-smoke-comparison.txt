@@ -1,0 +1,54 @@
+# Validação independente: smoke test idêntico contra o código ORIGINAL (commit 6d1ce62) e o REFATORADO
+# Formato: MÉTODO caminho -> status | forma da resposta (chaves)
+
+## Boot do refatorado (log do servidor)
+ * Serving Flask app 'app'
+ * Debug mode: off
+2026-12-17 22:40:14,782 INFO werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5302
+2026-12-17 22:40:14,783 INFO werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-17 22:40:14,947 INFO werkzeug: 127.0.0.1 - - [17/Dec/2026 22:40:14] "GET / HTTP/1.1" 200 -
+
+## seed.py
+Seed concluído com sucesso!
+  3 usuários
+  4 categorias
+  10 tasks
+
+## Comparação (SAME = idêntico; ORIG/REFA = diferença)
+SAME: GET    /                                        -> 200 | {message:str,version:str}
+SAME: GET    /health                                  -> 200 | {status:str,timestamp:str}
+SAME: GET    /tasks                                   -> 200 | [{category_id:int,category_name:str,created_at:str,description:str,due_date:str,id:int,overdue:bool,priority:int,status:str,tags:[],title:str,updated_at:str,user_id:int,user_name:str}]
+SAME: GET    /tasks/1                                 -> 200 | {category_id:int,created_at:str,description:str,due_date:str,id:int,overdue:bool,priority:int,status:str,tags:[],title:str,updated_at:str,user_id:int}
+SAME: GET    /tasks/999                               -> 404 | {error:str}
+SAME: GET    /tasks/search?q=API&status=pending       -> 200 | [{category_id:int,created_at:str,description:str,due_date:str,id:int,priority:int,status:str,tags:[],title:str,updated_at:str,user_id:int}]
+SAME: GET    /tasks/stats                             -> 200 | {cancelled:int,completion_rate:float,done:int,in_progress:int,overdue:int,pending:int,total:int}
+SAME: GET    /users                                   -> 200 | [{active:bool,created_at:str,email:str,id:int,name:str,role:str,task_count:int}]
+ORIG: GET    /users/1                                 -> 200 | {active:bool,created_at:str,email:str,id:int,name:str,password:str,role:str,tasks:[{category_id:int,created_at:str,description:str,due_date:str,id:int,priority:int,status:str,tags:[],title:str,updated_at:str,user_id:int}]}
+REFA: GET    /users/1                                 -> 200 | {active:bool,created_at:str,email:str,id:int,name:str,role:str,tasks:[{category_id:int,created_at:str,description:str,due_date:str,id:int,priority:int,status:str,tags:[],title:str,updated_at:str,user_id:int}]}
+SAME: GET    /users/999                               -> 404 | {error:str}
+SAME: GET    /users/1/tasks                           -> 200 | [{created_at:str,description:str,due_date:str,id:int,overdue:bool,priority:int,status:str,title:str}]
+SAME: GET    /reports/summary                         -> 200 | {generated_at:str,overdue:{count:int,tasks:[{days_overdue:int,due_date:str,id:int,title:str}]},overview:{total_categories:int,total_tasks:int,total_users:int},recent_activity:{tasks_completed_last_7_days:int,tasks_created_last_7_days:int},tasks_by_priority:{critical:int,high:int,low:int,medium:int,minimal:int},tasks_by_status:{cancelled:int,done:int,in_progress:int,pending:int},user_productivity:[{completed_tasks:int,completion_rate:float,total_tasks:int,user_id:int,user_name:str}]}
+SAME: GET    /reports/user/1                          -> 200 | {statistics:{cancelled:int,completion_rate:float,done:int,high_priority:int,in_progress:int,overdue:int,pending:int,total_tasks:int},user:{email:str,id:int,name:str}}
+SAME: GET    /categories                              -> 200 | [{color:str,created_at:str,description:str,id:int,name:str,task_count:int}]
+SAME: POST   /tasks                                   -> 201 | {category_id:int,created_at:str,description:str,due_date:str,id:int,priority:int,status:str,tags:[str],title:str,updated_at:str,user_id:int}
+SAME: POST   /tasks                                   -> 400 | {error:str}
+SAME: PUT    /tasks/1                                 -> 200 | {category_id:int,created_at:str,description:str,due_date:str,id:int,priority:int,status:str,tags:[],title:str,updated_at:str,user_id:int}
+SAME: PUT    /tasks/1                                 -> 400 | {error:str}
+ORIG: POST   /users                                   -> 201 | {active:bool,created_at:str,email:str,id:int,name:str,password:str,role:str}
+REFA: POST   /users                                   -> 201 | {active:bool,created_at:str,email:str,id:int,name:str,role:str}
+SAME: POST   /users                                   -> 409 | {error:str}
+ORIG: PUT    /users/2                                 -> 200 | {active:bool,created_at:str,email:str,id:int,name:str,password:str,role:str}
+REFA: PUT    /users/2                                 -> 200 | {active:bool,created_at:str,email:str,id:int,name:str,role:str}
+ORIG: POST   /login                                   -> 200 | {message:str,token:str,user:{active:bool,created_at:str,email:str,id:int,name:str,password:str,role:str}}
+REFA: POST   /login                                   -> 200 | {message:str,token:str,user:{active:bool,created_at:str,email:str,id:int,name:str,role:str}}
+SAME: POST   /login                                   -> 401 | {error:str}
+SAME: POST   /categories                              -> 201 | {color:str,created_at:str,description:str,id:int,name:str}
+SAME: PUT    /categories/1                            -> 200 | {color:str,created_at:str,description:str,id:int,name:str}
+SAME: DELETE /categories/4                            -> 200 | {message:str}
+SAME: DELETE /tasks/2                                 -> 200 | {message:str}
+SAME: DELETE /users/3                                 -> 200 | {message:str}
+SAME: GET    /tasks/stats                             -> 200 | {cancelled:int,completion_rate:float,done:int,in_progress:int,overdue:int,pending:int,total:int}
+
+## Resumo
+requests: 29 | idênticas: 25

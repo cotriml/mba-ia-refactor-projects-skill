@@ -1,0 +1,25 @@
+# Validação independente: smoke test idêntico contra o código ORIGINAL (commit 6d1ce62) e o REFATORADO
+# Formato: MÉTODO caminho -> status | forma da resposta (chaves)
+
+## Boot do refatorado (log do servidor)
+[2026-12-18T01:33:11.721Z] INFO LMS API rodando na porta 3101...
+[2026-12-18T01:33:13.318Z] INFO Processando cartão **** **** **** 4444 (valor 497, gateway não configurado)
+[2026-12-18T01:33:13.377Z] INFO Processando cartão **** **** **** 4444 (valor 497, gateway não configurado)
+[2026-12-18T01:33:13.380Z] INFO Processando cartão **** **** **** 4444 (valor 997, gateway não configurado)
+
+## Comparação (SAME = idêntico; ORIG/REFA = diferença)
+ORIG: GET    /api/admin/financial-report              -> 200 | [{course:str,revenue:int,students:[]}]
+REFA: GET    /api/admin/financial-report              -> 200 | [{course:str,revenue:int,students:[{paid:int,student:str}]}]
+SAME: POST   /api/checkout                            -> 200 | {enrollment_id:int,msg:str}
+SAME: POST   /api/checkout                            -> 200 | {enrollment_id:int,msg:str}
+SAME: POST   /api/checkout                            -> 400 | text:Pagamento recusado
+SAME: POST   /api/checkout                            -> 404 | text:Curso não encontrado
+SAME: POST   /api/checkout                            -> 400 | text:Bad Request
+SAME: GET    /api/admin/financial-report              -> 200 | [{course:str,revenue:int,students:[{paid:int,student:str}]}]
+ORIG: DELETE /api/users/1                             -> 200 | text:Usuário deletado, mas as matrículas e pagamentos ficaram suj
+REFA: DELETE /api/users/1                             -> 200 | text:Usuário deletado
+ORIG: GET    /api/admin/financial-report              -> 200 | [{course:str,revenue:int,students:[{paid:int,student:str}]}]
+REFA: GET    /api/admin/financial-report              -> 200 | [{course:str,revenue:int,students:[]}]
+
+## Resumo
+requests: 9 | idênticas: 6
